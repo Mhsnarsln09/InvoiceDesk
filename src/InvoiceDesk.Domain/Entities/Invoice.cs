@@ -4,7 +4,7 @@ namespace InvoiceDesk.Domain.Entities
 {
     public class Invoice
     {
-        public Invoice(int id, string invoiceNumber, int customerId, DateTime issueDate)
+        public Invoice(string invoiceNumber, int customerId, DateTime issueDate)
         {
             if (string.IsNullOrWhiteSpace(invoiceNumber))
             {
@@ -15,7 +15,6 @@ namespace InvoiceDesk.Domain.Entities
                 throw new ArgumentException("Customer ID must be greater than zero.", nameof(customerId));
             }
 
-            Id = id;
             InvoiceNumber = invoiceNumber;
             CustomerId = customerId;
             IssueDate = issueDate;

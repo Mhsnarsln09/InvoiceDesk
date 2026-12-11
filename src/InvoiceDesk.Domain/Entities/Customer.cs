@@ -2,7 +2,7 @@ namespace InvoiceDesk.Domain.Entities
 {
     public class Customer
     {
-        public Customer(int id, string title, string taxNumber, string email)
+        public Customer(string title, string taxNumber, string email)
         {
             if (string.IsNullOrWhiteSpace(title))
             {
@@ -24,8 +24,7 @@ namespace InvoiceDesk.Domain.Entities
             {
                 throw new ArgumentException("Email must be a valid email address.", nameof(email));
             }
-
-            Id = id;
+            
             Title = title;
             TaxNumber = taxNumber;  
             Email = email;
