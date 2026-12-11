@@ -487,3 +487,6 @@ docs/
 # Local mentoring setup
 CLAUDE.md
 .claude/
+
+playground/
+
