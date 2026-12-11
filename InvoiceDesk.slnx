@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InvoiceDesk.Api/InvoiceDesk.Api.csproj" />
+    <Project Path="src/InvoiceDesk.Application/InvoiceDesk.Application.csproj" />
+    <Project Path="src/InvoiceDesk.Domain/InvoiceDesk.Domain.csproj" />
+    <Project Path="src/InvoiceDesk.Infrastructure/InvoiceDesk.Infrastructure.csproj" />
+    <Project Path="src/InvoiceDesk.Web/InvoiceDesk.Web.csproj" />
+  </Folder>
+</Solution>
