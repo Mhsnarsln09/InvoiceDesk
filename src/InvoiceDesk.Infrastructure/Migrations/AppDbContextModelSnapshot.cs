@@ -82,6 +82,8 @@ namespace InvoiceDesk.Infrastructure.Migrations
                     b.HasIndex("InvoiceNumber")
                         .IsUnique();
 
+                    b.HasIndex("IssueDate");
+
                     b.ToTable("Invoices");
                 });
 

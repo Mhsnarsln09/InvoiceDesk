@@ -21,6 +21,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
             .HasForeignKey("InvoiceId")
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(invoice => invoice.IssueDate);
 
     }
 }
