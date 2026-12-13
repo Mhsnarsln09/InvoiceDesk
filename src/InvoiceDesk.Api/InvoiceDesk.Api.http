@@ -14,3 +14,58 @@ GET {{InvoiceDesk.Api_HostAddress}}/api/customers/999
 Accept: application/json
 
 ###
+
+POST {{InvoiceDesk.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "title": "Kuzey Lojistik",
+  "taxNumber": "4567890123",
+  "email": "info@kuzey.com"
+}
+
+###
+
+POST {{InvoiceDesk.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "title": "",
+  "taxNumber": "5678901234",
+  "email": "info@empty-title.com"
+}
+
+###
+
+POST {{InvoiceDesk.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "title": "Short Tax Number",
+  "taxNumber": "123456789",
+  "email": "info@short.com"
+}
+
+###
+
+POST {{InvoiceDesk.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "title": "Letters In Tax Number",
+  "taxNumber": "12345abcde",
+  "email": "info@letters.com"
+}
+
+###
+
+POST {{InvoiceDesk.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "title": "Invalid Email",
+  "taxNumber": "6789012345",
+  "email": "abc"
+}
+
+###

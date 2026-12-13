@@ -1,4 +1,5 @@
 using InvoiceDesk.Application.Customers;
+using InvoiceDesk.Domain.Entities;
 using InvoiceDesk.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,29 @@ public sealed class CustomersController : ControllerBase
     public CustomersController(AppDbContext dbContext)
     {
         _dbContext = dbContext;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<CustomerDto>> Create(CreateCustomerRequest request)
+    {
+        var exists = await _dbContext.Customers
+            .AnyAsync(c => c.TaxNumber == request.TaxNumber);
+
+        if (exists)
+        {
+            return Conflict("A customer with the same tax number already exists.");
+        }
+
+        var customer = new Customer(
+            request.Title,
+            request.TaxNumber,
+            request.Email);
+
+        _dbContext.Customers.Add(customer);
+        await _dbContext.SaveChangesAsync();
+
+        var customerDto = new CustomerDto(customer.Id, customer.Title, customer.TaxNumber, customer.Email);
+        return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customerDto);
     }
 
     [HttpGet]
@@ -33,7 +57,7 @@ public sealed class CustomersController : ControllerBase
         var customer = await _dbContext.Customers
             .Where(c => c.Id == id)
             .Select(c => new CustomerDto(c.Id, c.Title, c.TaxNumber, c.Email))
-            .FirstOrDefaultAsync(); 
+            .FirstOrDefaultAsync();
 
         if (customer == null)
         {
