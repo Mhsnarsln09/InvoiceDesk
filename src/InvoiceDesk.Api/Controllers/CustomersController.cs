@@ -25,7 +25,10 @@ public sealed class CustomersController : ControllerBase
 
         if (exists)
         {
-            return Conflict("A customer with the same tax number already exists.");
+            return Problem(
+                title: "Customer already exists",
+                detail: $"A customer with tax number '{request.TaxNumber}' already exists.",
+                statusCode: StatusCodes.Status409Conflict);
         }
 
         var customer = new Customer(
