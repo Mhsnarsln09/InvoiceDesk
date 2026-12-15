@@ -1,12 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using InvoiceDesk.Api.ErrorHandling;
 using InvoiceDesk.Infrastructure.Persistence;
+using InvoiceDesk.Application.Customers;
+using InvoiceDesk.Infrastructure.Persistence.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddOpenApi();

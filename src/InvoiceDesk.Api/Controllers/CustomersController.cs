@@ -1,8 +1,6 @@
 using InvoiceDesk.Application.Customers;
 using InvoiceDesk.Domain.Entities;
-using InvoiceDesk.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace InvoiceDesk.Api.Controllers;
 
@@ -10,18 +8,17 @@ namespace InvoiceDesk.Api.Controllers;
 [Route("api/[controller]")]
 public sealed class CustomersController : ControllerBase
 {
-    private readonly AppDbContext _dbContext;
+    private readonly ICustomerRepository _customerRepository;
 
-    public CustomersController(AppDbContext dbContext)
+    public CustomersController(ICustomerRepository customerRepository)
     {
-        _dbContext = dbContext;
+        _customerRepository = customerRepository;
     }
 
     [HttpPost]
     public async Task<ActionResult<CustomerDto>> Create(CreateCustomerRequest request)
     {
-        var exists = await _dbContext.Customers
-            .AnyAsync(c => c.TaxNumber == request.TaxNumber);
+        var exists = await _customerRepository.ExistsByTaxNumberAsync(request.TaxNumber);
 
         if (exists)
         {
@@ -36,8 +33,7 @@ public sealed class CustomersController : ControllerBase
             request.TaxNumber,
             request.Email);
 
-        _dbContext.Customers.Add(customer);
-        await _dbContext.SaveChangesAsync();
+        await _customerRepository.AddAsync(customer);
 
         var customerDto = new CustomerDto(customer.Id, customer.Title, customer.TaxNumber, customer.Email);
         return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customerDto);
@@ -46,27 +42,23 @@ public sealed class CustomersController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<CustomerDto>>> GetAll()
     {
-        var customers = await _dbContext.Customers
-            .OrderBy(c => c.Title)
+        var customers = await _customerRepository.GetAllAsync();
+        var customerDtos = customers
             .Select(c => new CustomerDto(c.Id, c.Title, c.TaxNumber, c.Email))
-            .ToListAsync();
-
-        return Ok(customers);
+            .ToList();
+        return Ok(customerDtos);
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CustomerDto>> GetById(int id)
     {
-        var customer = await _dbContext.Customers
-            .Where(c => c.Id == id)
-            .Select(c => new CustomerDto(c.Id, c.Title, c.TaxNumber, c.Email))
-            .FirstOrDefaultAsync();
+        var customer = await _customerRepository.GetByIdAsync(id);
 
         if (customer == null)
         {
             return NotFound();
         }
-
-        return Ok(customer);
+        var customerDto = new CustomerDto(customer.Id, customer.Title, customer.TaxNumber, customer.Email);
+        return Ok(customerDto);
     }
 }
