@@ -1,5 +1,7 @@
 using InvoiceDesk.Application.Customers;
 using InvoiceDesk.Domain.Entities;
+using InvoiceDesk.Domain.Exceptions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace InvoiceDesk.Infrastructure.Persistence.Repositories;
@@ -36,7 +38,14 @@ public sealed class CustomerRepository : ICustomerRepository
 
     public async Task AddAsync(Customer customer)
     {
-        _dbContext.Customers.Add(customer);
-        await _dbContext.SaveChangesAsync();
+        try
+        {
+            _dbContext.Customers.Add(customer);
+            await _dbContext.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+        {
+            throw new DomainException($"A customer with tax number '{customer.TaxNumber}' already exists.");
+        }
     }
 }
