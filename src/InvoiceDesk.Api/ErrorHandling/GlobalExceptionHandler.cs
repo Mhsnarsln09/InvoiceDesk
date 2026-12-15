@@ -1,3 +1,4 @@
+using InvoiceDesk.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,10 +27,10 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 Detail = argEx.Message,
                 Status = StatusCodes.Status400BadRequest
             },
-            InvalidOperationException invalidOpEx => new ProblemDetails
+            DomainException domainEx => new ProblemDetails
             {
-                Title = "Invalid Operation",
-                Detail = invalidOpEx.Message,
+                Title = "Business rule violated",
+                Detail = domainEx.Message,
                 Status = StatusCodes.Status409Conflict
             },
             _ => new ProblemDetails

@@ -1,4 +1,5 @@
 using InvoiceDesk.Domain.Entities;
+using InvoiceDesk.Domain.Exceptions;
 
 namespace InvoiceDesk.Application.Customers;
 
@@ -35,7 +36,7 @@ public sealed class CustomerService : ICustomerService
 
         if (exists)
         {
-            throw new InvalidOperationException($"A customer with tax number '{request.TaxNumber}' already exists.");
+            throw new DomainException($"A customer with tax number '{request.TaxNumber}' already exists.");
         }
 
         var customer = new Customer(request.Title, request.TaxNumber, request.Email);

@@ -1,4 +1,5 @@
 using InvoiceDesk.Domain.Enums;
+using InvoiceDesk.Domain.Exceptions;
 
 namespace InvoiceDesk.Domain.Entities
 {
@@ -43,7 +44,7 @@ namespace InvoiceDesk.Domain.Entities
             }
             if (Status != InvoiceStatus.Draft)
             {
-                throw new InvalidOperationException($"Lines can only be added to draft invoices. Current status: {Status}.");
+                throw new DomainException($"Lines can only be added to draft invoices. Current status: {Status}.");
             }
             _lines.Add(line);
         }
@@ -52,11 +53,11 @@ namespace InvoiceDesk.Domain.Entities
         {
             if (Status != InvoiceStatus.Draft)
             {
-                throw new InvalidOperationException("Only draft invoices can be approved.");
+                throw new DomainException("Only draft invoices can be approved.");
             }
             if (!_lines.Any())
             {
-                throw new InvalidOperationException("Cannot approve an invoice with no lines.");
+                throw new DomainException("Cannot approve an invoice with no lines.");
             }
             Status = InvoiceStatus.Approved;
         }
@@ -65,7 +66,7 @@ namespace InvoiceDesk.Domain.Entities
         {
             if (Status != InvoiceStatus.Approved)
             {
-                throw new InvalidOperationException("Only approved invoices can be marked as sent.");
+                throw new DomainException("Only approved invoices can be marked as sent.");
             }
             Status = InvoiceStatus.Sent;
         }
