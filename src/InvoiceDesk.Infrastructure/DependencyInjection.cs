@@ -1,4 +1,5 @@
 using InvoiceDesk.Application.Customers;
+using InvoiceDesk.Infrastructure.Identity;
 using InvoiceDesk.Infrastructure.Persistence;
 using InvoiceDesk.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,9 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
+
+        services.AddIdentityCore<ApplicationUser>()
+            .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
 
