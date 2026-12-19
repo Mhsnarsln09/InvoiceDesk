@@ -1,4 +1,5 @@
 using InvoiceDesk.Application.Auth;
+using InvoiceDesk.Infrastructure.Authentication;
 using Microsoft.AspNetCore.Identity;
 
 namespace InvoiceDesk.Infrastructure.Identity;

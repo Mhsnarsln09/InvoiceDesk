@@ -1,11 +1,12 @@
 using System.Security.Claims;
 using System.Text;
 using InvoiceDesk.Application.Auth;
+using InvoiceDesk.Infrastructure.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace InvoiceDesk.Infrastructure.Identity;
+namespace InvoiceDesk.Infrastructure.Authentication;
 
 public sealed class JwtTokenGenerator
 {

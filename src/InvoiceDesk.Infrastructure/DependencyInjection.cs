@@ -1,5 +1,6 @@
 using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Application.Customers;
+using InvoiceDesk.Infrastructure.Authentication;
 using InvoiceDesk.Infrastructure.Identity;
 using InvoiceDesk.Infrastructure.Persistence;
 using InvoiceDesk.Infrastructure.Persistence.Repositories;
