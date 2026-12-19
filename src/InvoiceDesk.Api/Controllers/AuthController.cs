@@ -32,4 +32,17 @@ public sealed class AuthController : ControllerBase
 
         return StatusCode(StatusCodes.Status201Created, body);
     }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(LoginRequest request)
+    {
+        var result = await _identityService.LoginAsync(request);
+
+        if (result is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(result);
+    }
 }

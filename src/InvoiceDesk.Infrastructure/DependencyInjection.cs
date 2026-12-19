@@ -24,6 +24,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<JwtTokenGenerator>();
 
         return services;
     }

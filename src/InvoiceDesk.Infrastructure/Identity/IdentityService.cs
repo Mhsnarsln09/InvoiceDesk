@@ -6,10 +6,14 @@ namespace InvoiceDesk.Infrastructure.Identity;
 public sealed class IdentityService : IIdentityService
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly JwtTokenGenerator _jwtTokenGenerator;
 
-    public IdentityService(UserManager<ApplicationUser> userManager)
+    public IdentityService(
+        UserManager<ApplicationUser> userManager,
+        JwtTokenGenerator jwtTokenGenerator)
     {
         _userManager = userManager;
+        _jwtTokenGenerator = jwtTokenGenerator;
     }
 
     public async Task<RegisterResult> RegisterAsync(RegisterRequest request)
@@ -23,5 +27,26 @@ public sealed class IdentityService : IIdentityService
         }
 
         return new RegisterResult(false, null, result.Errors.Select(e => e.Description).ToList());
+    }
+
+    public async Task<LoginResult?> LoginAsync(LoginRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user is null)
+        {
+            return null;
+        }
+
+        var passwordIsValid = await _userManager.CheckPasswordAsync(
+            user,
+            request.Password);
+
+        if (!passwordIsValid)
+        {
+            return null;
+        }
+
+        return _jwtTokenGenerator.GenerateToken(user);
     }
 }
