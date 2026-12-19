@@ -27,7 +27,7 @@ public sealed class AuthController : ControllerBase
         var body = new
         {
             Id = result.UserId,
-            email = request.Email
+            Email = request.Email
         };
 
         return StatusCode(StatusCodes.Status201Created, body);
