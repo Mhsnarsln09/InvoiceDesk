@@ -1,3 +1,4 @@
+using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Application.Customers;
 using InvoiceDesk.Infrastructure.Identity;
 using InvoiceDesk.Infrastructure.Persistence;
@@ -22,6 +23,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IIdentityService, IdentityService>();
 
         return services;
     }
