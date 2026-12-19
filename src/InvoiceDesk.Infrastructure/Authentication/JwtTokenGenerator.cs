@@ -2,7 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Infrastructure.Identity;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,19 +14,15 @@ public sealed class JwtTokenGenerator
     private readonly string _audience;
     private readonly SigningCredentials _signingCredentials;
 
-    public JwtTokenGenerator(IConfiguration configuration)
+    public JwtTokenGenerator(IOptions<JwtOptions> jwtOptions)
     {
-        _issuer = configuration["Jwt:Issuer"]
-            ?? throw new InvalidOperationException("Jwt:Issuer is not configured.");
+        var options = jwtOptions.Value;
 
-        _audience = configuration["Jwt:Audience"]
-            ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
-
-        var key = configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException("Jwt:Key is not configured.");
+        _issuer = options.Issuer;
+        _audience = options.Audience;
 
         _signingCredentials = new SigningCredentials(
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Key)),
             SecurityAlgorithms.HmacSha256);
     }
 

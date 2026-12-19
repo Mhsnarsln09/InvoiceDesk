@@ -20,6 +20,11 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
 
+         services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();    
+
         services.AddIdentityCore<ApplicationUser>()
             .AddEntityFrameworkStores<AppDbContext>();
 
