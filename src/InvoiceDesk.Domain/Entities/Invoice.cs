@@ -38,7 +38,7 @@ namespace InvoiceDesk.Domain.Entities
 
         public void AddLine(InvoiceLine line)
         {
-            if (line == null)
+            if (line is null)
             {
                 throw new ArgumentNullException(nameof(line), "Invoice line cannot be null.");
             }

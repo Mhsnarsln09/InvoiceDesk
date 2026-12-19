@@ -16,7 +16,7 @@ public sealed class CustomerService : ICustomerService
     {
         var customer = await _customerRepository.GetByIdAsync(id);
 
-        if (customer == null)
+        if (customer is null)
         {
             return null;
         }

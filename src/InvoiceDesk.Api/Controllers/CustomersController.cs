@@ -35,7 +35,7 @@ public sealed class CustomersController : ControllerBase
     {
         var customerDto = await _customerService.GetByIdAsync(id);
 
-        if (customerDto == null)
+        if (customerDto is null)
         {
             return NotFound();
         }

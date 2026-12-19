@@ -23,7 +23,7 @@ public sealed class InvoicesController : ControllerBase
         var invoice = await _dbContext.Invoices.Include(i => i.Lines)
             .SingleOrDefaultAsync(i => i.Id == invoiceId);
 
-        if (invoice == null)
+        if (invoice is null)
         {
             return NotFound();
         }
