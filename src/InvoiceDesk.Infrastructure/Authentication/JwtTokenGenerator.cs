@@ -26,14 +26,23 @@ public sealed class JwtTokenGenerator
             SecurityAlgorithms.HmacSha256);
     }
 
-    public LoginResult GenerateToken(ApplicationUser user)
+    public LoginResult GenerateToken(ApplicationUser user, IEnumerable<string> roles)
     {
         ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(roles);
 
         if (string.IsNullOrWhiteSpace(user.Email))
         {
             throw new InvalidOperationException("The user's email address is missing.");
         }
+
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, user.Id),
+            new(JwtRegisteredClaimNames.Email, user.Email)
+        };
+
+        claims.AddRange(roles.Select(role => new Claim(CustomClaimTypes.Role, role)));
 
         var now = DateTime.UtcNow;
         var expiresAt = now.AddMinutes(15);
@@ -42,11 +51,7 @@ public sealed class JwtTokenGenerator
         {
             Issuer = _issuer,
             Audience = _audience,
-            Subject = new ClaimsIdentity(
-            [
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email)
-            ]),
+            Subject = new ClaimsIdentity(claims),
             IssuedAt = now,
             NotBefore = now,
             Expires = expiresAt,

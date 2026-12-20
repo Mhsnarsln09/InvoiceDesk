@@ -74,6 +74,8 @@ public sealed class IdentityService : IIdentityService
             return null;
         }
 
-        return _jwtTokenGenerator.GenerateToken(user);
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return _jwtTokenGenerator.GenerateToken(user, roles);
     }
 }

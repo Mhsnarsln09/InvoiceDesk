@@ -1,3 +1,4 @@
+using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Application.Customers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +17,7 @@ public sealed class CustomersController : ControllerBase
         _customerService = customerService;
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<ActionResult<CustomerDto>> Create(CreateCustomerRequest request)
     {

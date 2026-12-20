@@ -1,6 +1,7 @@
 using System.Text;
 using InvoiceDesk.Api.ErrorHandling;
 using InvoiceDesk.Application;
+using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Infrastructure;
 using InvoiceDesk.Infrastructure.Authentication;
 using InvoiceDesk.Infrastructure.Identity;
@@ -33,7 +34,7 @@ builder.Services
             ValidIssuer = jwt.Issuer,
             ValidAudience = jwt.Audience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
-            RoleClaimType = "role"
+            RoleClaimType = CustomClaimTypes.Role
         };
     });
 
