@@ -1,5 +1,6 @@
 using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Infrastructure.Authentication;
+using InvoiceDesk.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 
 namespace InvoiceDesk.Infrastructure.Identity;
@@ -8,36 +9,51 @@ public sealed class IdentityService : IIdentityService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
+    private readonly AppDbContext _dbContext;
 
     public IdentityService(
         UserManager<ApplicationUser> userManager,
-        JwtTokenGenerator jwtTokenGenerator)
+        JwtTokenGenerator jwtTokenGenerator,
+        AppDbContext dbContext)
     {
         _userManager = userManager;
         _jwtTokenGenerator = jwtTokenGenerator;
+        _dbContext = dbContext;
     }
 
     public async Task<RegisterResult> RegisterAsync(RegisterRequest request)
     {
-        var user = new ApplicationUser { UserName = request.Email, Email = request.Email };
-        var result = await _userManager.CreateAsync(user, request.Password);
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-        if (result.Succeeded)
+        var user = new ApplicationUser
         {
-            var roleResult = await _userManager.AddToRoleAsync(user, Roles.Accountant);
+            UserName = request.Email,
+            Email = request.Email
+        };
 
-            if (!roleResult.Succeeded)
-            {
-                return new RegisterResult(
-                    false,
-                    null,
-                    roleResult.Errors.Select(error => error.Description).ToList());
-            }
+        var createResult = await _userManager.CreateAsync(user, request.Password);
 
-            return new RegisterResult(true, user.Id, Array.Empty<string>());
+        if (!createResult.Succeeded)
+        {
+            return new RegisterResult(
+                false,
+                null,
+                createResult.Errors.Select(error => error.Description).ToList());
         }
 
-        return new RegisterResult(false, null, result.Errors.Select(e => e.Description).ToList());
+        var roleResult = await _userManager.AddToRoleAsync(user, Roles.Accountant);
+
+        if (!roleResult.Succeeded)
+        {
+            return new RegisterResult(
+                false,
+                null,
+                roleResult.Errors.Select(error => error.Description).ToList());
+        }
+
+        await transaction.CommitAsync();
+
+        return new RegisterResult(true, user.Id, Array.Empty<string>());
     }
 
     public async Task<LoginResult?> LoginAsync(LoginRequest request)
