@@ -3,6 +3,7 @@ using InvoiceDesk.Api.ErrorHandling;
 using InvoiceDesk.Application;
 using InvoiceDesk.Infrastructure;
 using InvoiceDesk.Infrastructure.Authentication;
+using InvoiceDesk.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -37,6 +38,12 @@ builder.Services
     });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<IdentitySeeder>();
+    await seeder.SeedAsync();
+}
 
 app.UseExceptionHandler();
 

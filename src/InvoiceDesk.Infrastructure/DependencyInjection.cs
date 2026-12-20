@@ -4,6 +4,7 @@ using InvoiceDesk.Infrastructure.Authentication;
 using InvoiceDesk.Infrastructure.Identity;
 using InvoiceDesk.Infrastructure.Persistence;
 using InvoiceDesk.Infrastructure.Persistence.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,14 +24,16 @@ public static class DependencyInjection
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
-            .ValidateOnStart();    
+            .ValidateOnStart();
 
         services.AddIdentityCore<ApplicationUser>()
+            .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<JwtTokenGenerator>();
+        services.AddScoped<IdentitySeeder>();
 
         return services;
     }

@@ -24,6 +24,16 @@ public sealed class IdentityService : IIdentityService
 
         if (result.Succeeded)
         {
+            var roleResult = await _userManager.AddToRoleAsync(user, Roles.Accountant);
+
+            if (!roleResult.Succeeded)
+            {
+                return new RegisterResult(
+                    false,
+                    null,
+                    roleResult.Errors.Select(error => error.Description).ToList());
+            }
+
             return new RegisterResult(true, user.Id, Array.Empty<string>());
         }
 
