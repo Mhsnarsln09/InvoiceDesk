@@ -12,6 +12,7 @@ public sealed class UblInvoiceXmlBuilder : IInvoiceXmlBuilder
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
 
     private const string CurrencyCode = "TRY";
+    private const string UnitCode = "C62";
     private const string TaxNumberSchemeId = "VKN";
     private const string NationalIdentitySchemeId = "TCKN";
 
@@ -33,9 +34,40 @@ public sealed class UblInvoiceXmlBuilder : IInvoiceXmlBuilder
                             new XAttribute("schemeID", customer.TaxNumber.Length == 10 ? TaxNumberSchemeId : NationalIdentitySchemeId),
                             customer.TaxNumber)),
                     new XElement(Cac + "PartyName",
-                        new XElement(Cbc + "Name", customer.Title)))));
+                        new XElement(Cbc + "Name", customer.Title)))),
+            new XElement(Cac + "TaxTotal",
+                CreateAmount("TaxAmount", invoice.VatTotal)),
+            new XElement(Cac + "LegalMonetaryTotal",
+                CreateAmount("LineExtensionAmount", invoice.Subtotal),
+                CreateAmount("TaxInclusiveAmount", invoice.GrandTotal),
+                CreateAmount("PayableAmount", invoice.GrandTotal)),
+            invoice.Lines.OrderBy(line => line.Id)
+                .Select((line, index) => CreateInvoiceLine(line, index + 1)));
 
         var declaration = new XDeclaration("1.0", "utf-8", null);
         return declaration + Environment.NewLine + root.ToString();
+    }
+
+    private static XElement CreateAmount(string name, decimal amount)
+    {
+        return new XElement(Cbc + name,
+            new XAttribute("currencyID", CurrencyCode),
+            amount.ToString("F2", CultureInfo.InvariantCulture));
+    }
+
+    private static XElement CreateInvoiceLine(InvoiceLine line, int lineNumber)
+    {
+        return new XElement(Cac + "InvoiceLine",
+            new XElement(Cbc + "ID", lineNumber),
+            new XElement(Cbc + "InvoicedQuantity",
+                new XAttribute("unitCode", UnitCode),
+                line.Quantity),
+            CreateAmount("LineExtensionAmount", line.LineTotal),
+            new XElement(Cac + "TaxTotal",
+                CreateAmount("TaxAmount", line.VatAmount)),
+            new XElement(Cac + "Item",
+                new XElement(Cbc + "Name", line.Description)),
+            new XElement(Cac + "Price",
+                CreateAmount("PriceAmount", line.UnitPrice)));
     }
 }
