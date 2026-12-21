@@ -38,6 +38,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IInvoiceRepository, InvoiceRepository>();
         services.AddScoped<IInvoiceXmlBuilder, UblInvoiceXmlBuilder>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<JwtTokenGenerator>();
