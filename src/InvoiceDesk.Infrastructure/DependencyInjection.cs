@@ -1,9 +1,11 @@
 using InvoiceDesk.Application.Auth;
 using InvoiceDesk.Application.Customers;
+using InvoiceDesk.Application.Invoices;
 using InvoiceDesk.Infrastructure.Authentication;
 using InvoiceDesk.Infrastructure.Identity;
 using InvoiceDesk.Infrastructure.Persistence;
 using InvoiceDesk.Infrastructure.Persistence.Repositories;
+using InvoiceDesk.Infrastructure.Xml;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +38,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IInvoiceXmlBuilder, UblInvoiceXmlBuilder>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IdentitySeeder>();
